@@ -201,14 +201,14 @@ dialog.lightbox p { color: #fff; text-align: center; margin-top: 10px; }
 .campaign a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .ticker { background: var(--pine); color: var(--pine-ink); display: none; align-items: center; gap: 12px; padding: 8px 16px; }
 .ticker.on { display: flex; }
-.ticker img { height: 42px; width: 42px; object-fit: cover; border-radius: 6px; flex: none; }
+.ticker img { height: 42px; width: 42px; object-fit: contain; background: rgba(255,255,255,.14); border-radius: 6px; flex: none; }
 .ticker-track { overflow: hidden; flex: 1; min-width: 0; }
 .ticker-inner { display: inline-flex; white-space: nowrap; animation: tick 26s linear infinite; }
 .ticker-inner span { padding-right: 64px; font-weight: 600; }
 @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .ticker-inner { animation: none; } }
 .announce-card { margin: 24px 0 0; display: grid; gap: 16px; }
-.announce-card img { width: 100%; max-height: 480px; object-fit: cover; border-radius: var(--r); display: block; }
+.announce-card img { width: auto; max-width: 100%; height: auto; max-height: 560px; object-fit: contain; margin-inline: auto; border-radius: var(--r); display: block; }
 .announce-card figcaption { font-family: var(--font-display); font-size: clamp(1.25rem, 2.8vw, 1.8rem); line-height: 1.35; }
 .safety { border: 2px solid var(--clay); border-radius: 0; overflow: hidden; display: grid; grid-template-columns: 150px 1fr; }
 .safety-title { background: color-mix(in srgb, var(--clay) 12%, var(--surface)); color: var(--clay); padding: 20px 18px; margin: 0; display: grid; align-content: center; font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; line-height: 1.05; text-transform: uppercase; }
