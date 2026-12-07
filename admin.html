@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin — Ashraf Brothers Agro Farm</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #F2F4EE; --surface: #FFFFFF; --ink: #18241C; --muted: #5A685E;
+  --line: #D5DCD1; --pine: #2C5A3A; --pine-ink: #FFFFFF; --hay: #D8A431;
+  --clay: #9E4226; --r: 10px;
+  --font-display: "Zilla Slab", Georgia, serif;
+  --font-body: "Work Sans", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; margin: 0; }
+.wrap { max-width: 640px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.2; margin: 0 0 4px; }
+.lede { color: var(--muted); margin: 0 0 24px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: grid; gap: 14px; margin-bottom: 16px; }
+label { font-weight: 600; display: grid; gap: 6px; }
+input[type="password"], textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; width: 100%; background: var(--surface); color: var(--ink); }
+textarea { min-height: 90px; resize: vertical; }
+.hint { font-size: .85rem; color: var(--muted); font-weight: 400; }
+.btn { font: inherit; font-weight: 600; padding: 11px 18px; border-radius: 8px; border: 1px solid var(--pine); background: var(--pine); color: var(--pine-ink); cursor: pointer; justify-self: start; }
+.btn.ghost { background: transparent; color: var(--pine); }
+.btn.danger { background: transparent; color: var(--clay); border-color: var(--clay); }
+.btn:disabled { opacity: .55; cursor: wait; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; }
+.status { font-size: .92rem; min-height: 1.4em; }
+.status.ok { color: var(--pine); }
+.status.err { color: var(--clay); }
+.preview { max-width: 100%; max-height: 260px; border-radius: 8px; display: block; }
+.current { border: 1px dashed var(--line); border-radius: var(--r); padding: 14px; display: grid; gap: 8px; }
+.current img { max-width: 100%; max-height: 220px; border-radius: 8px; }
+.check { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+[hidden] { display: none !important; }
+a { color: var(--pine); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Farm announcements</h1>
+  <p class="lede">Post a message for the scrolling banner on the farm website. Only the farm owner can post here.</p>
+
+  <div class="card" id="pinCard">
+    <div id="setupBox" hidden>
+      <label>Choose an admin passcode
+        <input type="password" id="newPin" autocomplete="new-password" minlength="4" placeholder="At least 4 characters">
+        <span class="hint">First time only — pick a passcode and remember it. It unlocks this page from now on.</span>
+      </label>
+    </div>
+    <div id="loginBox" hidden>
+      <label>Admin passcode
+        <input type="password" id="pin" autocomplete="current-password" placeholder="Enter your passcode">
+      </label>
+    </div>
+    <div class="row"><button class="btn" type="button" id="pinBtn">Continue</button></div>
+    <p class="status" id="pinStatus" role="status"></p>
+  </div>
+
+  <div class="card" id="formCard" hidden>
+    <div class="current" id="currentBox" hidden>
+      <b>Showing on the website now</b>
+      <span id="currentText"></span>
+      <img id="currentImg" alt="Current announcement photo" hidden>
+      <span class="hint" id="currentWhen"></span>
+    </div>
+    <label>Announcement message
+      <textarea id="message" maxlength="500" placeholder="e.g. Fresh bull ready for slaughter this Friday — call (803) 949-6607 to book"></textarea>
+      <span class="hint"><span id="count">0</span>/500 characters</span>
+    </label>
+    <label>Photo of the animal (optional)
+      <input type="file" id="photo" accept="image/*">
+      <span class="hint">A photo is shrunk on your phone before uploading, so it stays quick to load.</span>
+    </label>
+    <img class="preview" id="preview" alt="Photo preview" hidden>
+    <label class="check" id="removePhotoBox" hidden><input type="checkbox" id="removePhoto"> Remove the current photo</label>
+    <div class="row">
+      <button class="btn" type="button" id="saveBtn">Save announcement</button>
+      <button class="btn danger" type="button" id="clearBtn">Remove from website</button>
+    </div>
+    <p class="status" id="saveStatus" role="status"></p>
+    <p class="hint"><a href="/">← Back to the farm website</a></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  let pin = "";
+  let currentImage = null;
+
+  function status(el, msg, kind) {
+    el.textContent = msg;
+    el.className = "status" + (kind ? " " + kind : "");
+  }
+
+  async function api(path, body) {
+    const res = await fetch(path, {
+      method: body ? "POST" : "GET",
+      headers: body ? { "Content-Type": "application/json" } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || "Something went wrong.");
+    return data;
+  }
+
+  async function loadCurrent() {
+    try {
+      const a = await api("/api/announcement");
+      currentImage = a.image || null;
+      if (a.message) {
+        $("currentBox").hidden = false;
+        $("currentText").textContent = a.message;
+        $("message").value = a.message;
+        $("count").textContent = a.message.length;
+        if (a.image) { $("currentImg").src = a.image; $("currentImg").hidden = false; $("removePhotoBox").hidden = false; }
+        if (a.updatedAt) $("currentWhen").textContent = "Last updated " + new Date(a.updatedAt).toLocaleString();
+      }
+    } catch (e) { /* no current announcement — fine */ }
+  }
+
+  async function init() {
+    try {
+      const state = await api("/api/access-state");
+      if (state.pinSet) { $("loginBox").hidden = false; $("pinBtn").textContent = "Unlock"; }
+      else { $("setupBox").hidden = false; $("pinBtn").textContent = "Set passcode and continue"; }
+    } catch (e) {
+      status($("pinStatus"), "Could not reach the server. Please try again.", "err");
+    }
+  }
+
+  $("pinBtn").addEventListener("click", async () => {
+    const isSetup = !$("setupBox").hidden;
+    const value = ($(isSetup ? "newPin" : "pin").value || "").trim();
+    if (value.length < 4) { status($("pinStatus"), "Passcode must be at least 4 characters.", "err"); return; }
+    $("pinBtn").disabled = true;
+    try {
+      if (isSetup) await api("/api/set-pin", { pin: value });
+      else await api("/api/verify-pin", { pin: value });
+      pin = value;
+      $("pinCard").hidden = true;
+      $("formCard").hidden = false;
+      await loadCurrent();
+    } catch (e) {
+      status($("pinStatus"), e.message, "err");
+    } finally { $("pinBtn").disabled = false; }
+  });
+
+  $("message").addEventListener("input", (e) => { $("count").textContent = e.target.value.length; });
+
+  let photoData = null;
+  $("photo").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    photoData = null;
+    $("preview").hidden = true;
+    if (!file) return;
+    if (!/^image\/(jpeg|png)$/.test(file.type)) { status($("saveStatus"), "Please choose a JPEG or PNG photo.", "err"); return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1200;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        photoData = canvas.toDataURL("image/jpeg", 0.82);
+        $("preview").src = photoData;
+        $("preview").hidden = false;
+        status($("saveStatus"), "");
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  $("saveBtn").addEventListener("click", async () => {
+    const message = $("message").value.trim();
+    if (!message) { status($("saveStatus"), "Please write an announcement message.", "err"); return; }
+    $("saveBtn").disabled = true;
+    try {
+      await api("/api/announcement", {
+        pin, message,
+        image: photoData || undefined,
+        removeImage: $("removePhoto").checked || undefined,
+      });
+      status($("saveStatus"), "Saved — the website banner is updated.", "ok");
+      photoData = null;
+      await loadCurrent();
+    } catch (e) {
+      status($("saveStatus"), e.message, "err");
+    } finally { $("saveBtn").disabled = false; }
+  });
+
+  $("clearBtn").addEventListener("click", async () => {
+    if (!confirm("Remove the announcement from the website?")) return;
+    $("clearBtn").disabled = true;
+    try {
+      await api("/api/announcement", { pin, clear: true });
+      $("message").value = "";
+      $("count").textContent = "0";
+      $("currentBox").hidden = true;
+      currentImage = null;
+      status($("saveStatus"), "Removed — the banner is hidden now.", "ok");
+    } catch (e) {
+      status($("saveStatus"), e.message, "err");
+    } finally { $("clearBtn").disabled = false; }
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>

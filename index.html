@@ -22,6 +22,10 @@
   <p lang="ar" dir="rtl">لحم حلال بسعر عادل — لحم ماعز طازج 12 دولار للرطل، مباشرة من مزرعتنا</p>
   <p lang="bn" class="bn">ন্যায্য মূল্যে হালাল মাংস — তাজা ছাগলের মাংস $12/পাউন্ড, সরাসরি আমাদের খামার থেকে</p>
 </div>
+<div class="ticker" id="ticker" hidden>
+  <img id="tickerImg" alt="Announcement photo" hidden>
+  <div class="ticker-track"><div class="ticker-inner" id="tickerInner"><span id="tickerTextA"></span><span id="tickerTextB"></span></div></div>
+</div>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Hind+Siliguri:wght@500;600&display=swap">
@@ -195,6 +199,14 @@ dialog.lightbox p { color: #fff; text-align: center; margin-top: 10px; }
 .campaign { background: var(--hay); color: #20180a; text-align: center; padding: 10px 16px; font-size: .95rem; font-weight: 600; display: grid; }
 .campaign p + p { border-top: 1px solid color-mix(in srgb, #20180a 25%, transparent); padding-top: 8px; margin-top: 8px; }
 .campaign a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.ticker { background: var(--pine); color: var(--pine-ink); display: none; align-items: center; gap: 12px; padding: 8px 16px; }
+.ticker.on { display: flex; }
+.ticker img { height: 42px; width: 42px; object-fit: cover; border-radius: 6px; flex: none; }
+.ticker-track { overflow: hidden; flex: 1; min-width: 0; }
+.ticker-inner { display: inline-flex; white-space: nowrap; animation: tick 26s linear infinite; }
+.ticker-inner span { padding-right: 64px; font-weight: 600; }
+@keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker-inner { animation: none; } }
 .safety { border: 2px solid var(--clay); border-radius: 0; overflow: hidden; display: grid; grid-template-columns: 150px 1fr; }
 .safety-title { background: color-mix(in srgb, var(--clay) 12%, var(--surface)); color: var(--clay); padding: 20px 18px; margin: 0; display: grid; align-content: center; font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; line-height: 1.05; text-transform: uppercase; }
 .safety-title span { display: block; }
@@ -552,6 +564,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
   <div class="wrap">
     <span>© <span id="yr">2026</span> Ashraf Bros Agro Farm LLC · Lugoff, SC</span>
     <span>Listed in the <a href="https://www.muslimsofcolumbia.com/directory/b/ashraf-farmer/" target="_blank" rel="noopener">Muslims of Columbia</a> business directory</span>
+    <span><a href="/admin.html">Farm admin</a></span>
   </div>
 </footer>
 
@@ -721,6 +734,27 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
   }
   tick(); setInterval(tick, 30000);
   $("#yr").textContent = new Date().getFullYear();
+})();
+</script>
+<script>
+// Announcement ticker — shows the farm owner's latest message, if any.
+(function () {
+  fetch("/api/announcement")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((a) => {
+      if (!a || !a.message) return;
+      const ticker = document.getElementById("ticker");
+      document.getElementById("tickerTextA").textContent = a.message;
+      document.getElementById("tickerTextB").textContent = a.message;
+      if (a.image && typeof a.image === "string" && a.image.indexOf("data:image/") === 0) {
+        const img = document.getElementById("tickerImg");
+        img.src = a.image;
+        img.hidden = false;
+      }
+      ticker.hidden = false;
+      ticker.classList.add("on");
+    })
+    .catch(() => {});
 })();
 </script>
 
