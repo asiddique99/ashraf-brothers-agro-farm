@@ -17,6 +17,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Ashraf Brothers Agro Farm","description":"Family livestock farm and fresh goat meat. Visits by appointment.","telephone":"+1-803-949-6607","email":"nabilashraf650@gmail.com","url":"https://ashraf-brothers-agro-farm.vercel.app/","image":"https://ashraf-brothers-agro-farm.vercel.app/images/herd.jpg","address":{"@type":"PostalAddress","streetAddress":"1951 Screaming Eagle Rd","addressLocality":"Lugoff","addressRegion":"SC","addressCountry":"US"}}</script>
 </head>
 <body>
+<div class="campaign" role="note">Halal meat at a fair price — fresh goat meat <b>$12/lb</b>, straight from our farm. <a href="#meat">See the meat →</a></div>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Hind+Siliguri:wght@500;600&display=swap">
@@ -187,12 +188,14 @@ dialog.lightbox p { color: #fff; text-align: center; margin-top: 10px; }
 .hours li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .hours li:last-child { border-bottom: 0; padding-bottom: 0; }
 .hours li b { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding-top: 3px; }
-.notice { border: 2px solid var(--clay); border-radius: 0; overflow: hidden; display: grid; grid-template-columns: 150px 1fr; }
-.notice-title { background: color-mix(in srgb, var(--clay) 12%, var(--surface)); color: var(--clay); padding: 20px 18px; margin: 0; display: grid; align-content: center; font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; line-height: 1.05; text-transform: uppercase; }
-.notice-title span { display: block; }
-.notice-body { background: color-mix(in srgb, var(--clay) 7%, var(--surface)); padding: 18px; display: grid; gap: 8px; align-content: center; }
-.notice-body p { font-size: .95rem; color: var(--ink); }
-@media (max-width: 520px) { .notice { grid-template-columns: 1fr; } }
+.campaign { background: var(--hay); color: #20180a; text-align: center; padding: 10px 16px; font-size: .95rem; font-weight: 600; }
+.campaign a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.safety { border: 2px solid var(--clay); border-radius: 0; overflow: hidden; display: grid; grid-template-columns: 150px 1fr; }
+.safety-title { background: color-mix(in srgb, var(--clay) 12%, var(--surface)); color: var(--clay); padding: 20px 18px; margin: 0; display: grid; align-content: center; font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; line-height: 1.05; text-transform: uppercase; }
+.safety-title span { display: block; }
+.safety-body { background: color-mix(in srgb, var(--clay) 7%, var(--surface)); padding: 18px; display: grid; gap: 8px; align-content: center; }
+.safety-body p { font-size: .95rem; color: var(--ink); }
+@media (max-width: 520px) { .safety { grid-template-columns: 1fr; } }
 .addr address { font-style: normal; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.25; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 820px) { .visit-grid { grid-template-columns: 1fr; } }
@@ -452,9 +455,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
             <li><b>Sat &amp; Sun</b><span>9:00 AM – 5:00 PM</span></li>
           </ul>
         </div>
-        <div class="notice">
-          <h3 class="notice-title"><span>Safety</span><span>Notice</span></h3>
-          <div class="notice-body">
+        <div class="safety">
+          <h3 class="safety-title"><span>Safety</span><span>Notice</span></h3>
+          <div class="safety-body">
             <p>All visitors enter the farm at their own risk. The farm owner is not responsible for any injury, loss, or damage during your visit.</p>
             <p>Touching, chasing, or catching the animals is strictly prohibited. Please admire them from a safe distance and follow the owner's guidance at all times.</p>
           </div>
