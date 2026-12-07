@@ -187,8 +187,13 @@ dialog.lightbox p { color: #fff; text-align: center; margin-top: 10px; }
 .hours li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .hours li:last-child { border-bottom: 0; padding-bottom: 0; }
 .hours li b { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding-top: 3px; }
-.notice { border: 1px solid var(--line); border-left: 4px solid var(--pine); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 6px; background: var(--surface); }
-.notice p { font-size: .92rem; color: var(--muted); }
+.notice { border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; display: grid; grid-template-columns: 150px 1fr; }
+.notice-title { background: var(--pine); color: var(--pine-ink); padding: 20px 18px; margin: 0; display: grid; align-content: center; font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; line-height: 1.05; text-transform: uppercase; }
+.notice-title span { display: block; }
+.notice-title span:first-child { color: var(--hay); }
+.notice-body { background: color-mix(in srgb, var(--hay) 16%, var(--surface)); padding: 18px; display: grid; gap: 8px; align-content: center; }
+.notice-body p { font-size: .95rem; color: var(--ink); }
+@media (max-width: 520px) { .notice { grid-template-columns: 1fr; } }
 .addr address { font-style: normal; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.25; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 820px) { .visit-grid { grid-template-columns: 1fr; } }
@@ -449,9 +454,11 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
           </ul>
         </div>
         <div class="notice">
-          <span class="eyebrow">Safety notice</span>
-          <p>All visitors enter the farm at their own risk. The farm owner is not responsible for any injury, loss, or damage during your visit.</p>
-          <p>Touching, chasing, or catching the animals is strictly prohibited. Please admire them from a safe distance and follow the owner's guidance at all times.</p>
+          <h3 class="notice-title"><span>Safety</span><span>Notice</span></h3>
+          <div class="notice-body">
+            <p>All visitors enter the farm at their own risk. The farm owner is not responsible for any injury, loss, or damage during your visit.</p>
+            <p>Touching, chasing, or catching the animals is strictly prohibited. Please admire them from a safe distance and follow the owner's guidance at all times.</p>
+          </div>
         </div>
       </div>
     </div>
