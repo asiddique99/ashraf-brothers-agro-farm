@@ -183,6 +183,12 @@ dialog.lightbox p { color: #fff; text-align: center; margin-top: 10px; }
 .clock { border: 1px dashed var(--line); border-radius: var(--r); padding: 18px; display: grid; gap: 6px; margin-top: 24px; }
 .clock b { font-family: var(--font-mono); font-size: 1.8rem; font-weight: 500; font-variant-numeric: tabular-nums; }
 .addr { background: var(--bg); border-radius: var(--r); padding: 22px; display: grid; gap: 14px; align-content: start; }
+.hours ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.hours li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.hours li:last-child { border-bottom: 0; padding-bottom: 0; }
+.hours li b { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding-top: 3px; }
+.notice { border: 1px solid var(--line); border-left: 4px solid var(--pine); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 6px; background: var(--surface); }
+.notice p { font-size: .92rem; color: var(--muted); }
 .addr address { font-style: normal; font-family: var(--font-display); font-size: 1.5rem; line-height: 1.25; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; }
 @media (max-width: 820px) { .visit-grid { grid-template-columns: 1fr; } }
@@ -433,6 +439,20 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
           <button class="btn ghost" type="button" data-copy="1951 Screaming Eagle Rd, Lugoff, SC 29078">Copy address</button>
         </div>
         <p class="lede" style="font-size:.92rem">Please don't arrive without an appointment. Animals may be out in the field or the gate may be closed.</p>
+        <div class="hours">
+          <span class="eyebrow">Office hours</span>
+          <ul>
+            <li><b>Mon &amp; Tue</b><span>3:00 – 5:00 PM · appointment only</span></li>
+            <li><b>Wed &amp; Thu</b><span>9:00 AM – 5:00 PM</span></li>
+            <li><b>Friday</b><span>9:00 – 11:00 AM &amp; 4:00 – 6:00 PM</span></li>
+            <li><b>Sat &amp; Sun</b><span>9:00 AM – 5:00 PM</span></li>
+          </ul>
+        </div>
+        <div class="notice">
+          <span class="eyebrow">Safety notice</span>
+          <p>All visitors enter the farm at their own risk. The farm owner is not responsible for any injury, loss, or damage during your visit.</p>
+          <p>Touching, chasing, or catching the animals is strictly prohibited. Please admire them from a safe distance and follow the owner's guidance at all times.</p>
+        </div>
       </div>
     </div>
   </section>
