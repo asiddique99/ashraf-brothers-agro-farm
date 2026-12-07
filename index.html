@@ -17,7 +17,11 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Ashraf Brothers Agro Farm","description":"Family livestock farm and fresh goat meat. Visits by appointment.","telephone":"+1-803-949-6607","email":"nabilashraf650@gmail.com","url":"https://ashraf-brothers-agro-farm.vercel.app/","image":"https://ashraf-brothers-agro-farm.vercel.app/images/herd.jpg","address":{"@type":"PostalAddress","streetAddress":"1951 Screaming Eagle Rd","addressLocality":"Lugoff","addressRegion":"SC","addressCountry":"US"}}</script>
 </head>
 <body>
-<div class="campaign" role="note">Halal meat at a fair price — fresh goat meat <b>$12/lb</b>, straight from our farm. <a href="#meat">See the meat →</a></div>
+<div class="campaign" role="note">
+  <p>Halal meat at a fair price — fresh goat meat <b>$12/lb</b>, straight from our farm. <a href="#meat">See the meat →</a></p>
+  <p lang="ar" dir="rtl">لحم حلال بسعر عادل — لحم ماعز طازج 12 دولار للرطل، مباشرة من مزرعتنا</p>
+  <p lang="bn" class="bn">ন্যায্য মূল্যে হালাল মাংস — তাজা ছাগলের মাংস $12/পাউন্ড, সরাসরি আমাদের খামার থেকে</p>
+</div>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@500;700&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Hind+Siliguri:wght@500;600&display=swap">
@@ -188,7 +192,8 @@ dialog.lightbox p { color: #fff; text-align: center; margin-top: 10px; }
 .hours li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .hours li:last-child { border-bottom: 0; padding-bottom: 0; }
 .hours li b { font-family: var(--font-mono); font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 500; padding-top: 3px; }
-.campaign { background: var(--hay); color: #20180a; text-align: center; padding: 10px 16px; font-size: .95rem; font-weight: 600; }
+.campaign { background: var(--hay); color: #20180a; text-align: center; padding: 10px 16px; font-size: .95rem; font-weight: 600; display: grid; }
+.campaign p + p { border-top: 1px solid color-mix(in srgb, #20180a 25%, transparent); padding-top: 8px; margin-top: 8px; }
 .campaign a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .safety { border: 2px solid var(--clay); border-radius: 0; overflow: hidden; display: grid; grid-template-columns: 150px 1fr; }
 .safety-title { background: color-mix(in srgb, var(--clay) 12%, var(--surface)); color: var(--clay); padding: 20px 18px; margin: 0; display: grid; align-content: center; font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; line-height: 1.05; text-transform: uppercase; }
