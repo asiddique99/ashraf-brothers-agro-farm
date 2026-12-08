@@ -23,7 +23,6 @@
   <p lang="bn" class="bn">ন্যায্য মূল্যে হালাল মাংস — তাজা ছাগলের মাংস $12/পাউন্ড, সরাসরি আমাদের খামার থেকে</p>
 </div>
 <div class="ticker" id="ticker" hidden>
-  <img id="tickerImg" alt="Announcement photo" hidden>
   <div class="ticker-track"><div class="ticker-inner" id="tickerInner"><span id="tickerTextA"></span><span id="tickerTextB"></span></div></div>
 </div>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -201,15 +200,11 @@ dialog.lightbox p { color: #fff; text-align: center; margin-top: 10px; }
 .campaign a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .ticker { background: var(--pine); color: var(--pine-ink); display: none; align-items: center; gap: 12px; padding: 8px 16px; }
 .ticker.on { display: flex; }
-.ticker img { height: 42px; width: 42px; object-fit: contain; background: rgba(255,255,255,.14); border-radius: 6px; flex: none; }
 .ticker-track { overflow: hidden; flex: 1; min-width: 0; }
 .ticker-inner { display: inline-flex; white-space: nowrap; animation: tick 26s linear infinite; }
 .ticker-inner span { padding-right: 64px; font-weight: 600; }
 @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .ticker-inner { animation: none; } }
-.announce-card { margin: 24px 0 0; display: grid; gap: 16px; }
-.announce-card img { width: auto; max-width: 100%; height: auto; max-height: 560px; object-fit: contain; margin-inline: auto; border-radius: var(--r); display: block; }
-.announce-card figcaption { font-family: var(--font-display); font-size: clamp(1.25rem, 2.8vw, 1.8rem); line-height: 1.35; }
 .news-list { display: grid; }
 .news-item { display: grid; gap: 14px; padding: 28px 0; border-top: 1px solid var(--line); }
 .news-item:first-child { border-top: 0; padding-top: 0; }
@@ -337,7 +332,7 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Fresh from the farm</p>
-        <h2>Latest News</h2>
+        <h2>Latest Announcements</h2>
       </div>
       <div class="news-list" id="newsList"></div>
     </div>
@@ -744,9 +739,10 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
 })();
 </script>
 <script>
-// Announcement ticker + Latest News feed — the ticker shows only the farm
-// owner's latest message; the feed lists every post, newest first, like a
-// blog. No-store so a removed post disappears right away.
+// Announcement ticker + Latest Announcements feed — the ticker is a thin
+// scrolling text strip showing only the farm owner's latest message; the
+// feed lists every post, newest first, like a blog. No-store so a removed
+// post disappears right away.
 (function () {
   fetch("/api/announcement", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : null))
@@ -756,12 +752,6 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
         const ticker = document.getElementById("ticker");
         document.getElementById("tickerTextA").textContent = a.message;
         document.getElementById("tickerTextB").textContent = a.message;
-        const hasImage = a.image && typeof a.image === "string" && a.image.indexOf("data:image/") === 0;
-        if (hasImage) {
-          const img = document.getElementById("tickerImg");
-          img.src = a.image;
-          img.hidden = false;
-        }
         ticker.hidden = false;
         ticker.classList.add("on");
       }
