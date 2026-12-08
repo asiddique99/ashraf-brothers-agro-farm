@@ -17,7 +17,7 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Ashraf Brothers Agro Farm","description":"Family livestock farm and fresh goat meat. Visits by appointment.","telephone":"+1-803-477-8669","url":"https://ashraf-brothers-agro-farm.vercel.app/","image":"https://ashraf-brothers-agro-farm.vercel.app/images/herd.jpg","address":{"@type":"PostalAddress","streetAddress":"1951 Screaming Eagle Rd","addressLocality":"Lugoff","addressRegion":"SC","addressCountry":"US"}}</script>
 </head>
 <body>
-<div class="campaign" role="note">
+<div class="campaign" id="campaign" role="note">
   <p>Halal meat at a fair price — fresh goat meat <b>$12/lb</b>, straight from our farm. <a href="#meat">See the meat →</a></p>
   <p lang="ar" dir="rtl">لحم حلال بسعر عادل — لحم ماعز طازج 12 دولار للرطل، مباشرة من مزرعتنا</p>
   <p lang="bn" class="bn">ন্যায্য মূল্যে হালাল মাংস — তাজা ছাগলের মাংস $12/পাউন্ড, সরাসরি আমাদের খামার থেকে</p>
@@ -198,6 +198,13 @@ dialog.lightbox p { color: #fff; text-align: center; margin-top: 10px; }
 .campaign { background: var(--hay); color: #20180a; text-align: center; padding: 10px 16px; font-size: .95rem; font-weight: 600; display: grid; }
 .campaign p + p { border-top: 1px solid color-mix(in srgb, #20180a 25%, transparent); padding-top: 8px; margin-top: 8px; }
 .campaign a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+/* Rotating banner: JS adds .rotating and marks one line .active at a time
+   (English, Arabic, Bengali, every 3s). Lines stack in one grid cell, so the
+   banner stays the height of the tallest line and never jumps. Without JS
+   there is no .rotating class and all three lines show stacked, as before. */
+.campaign.rotating p { grid-area: 1 / 1; margin: 0; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s linear .6s; }
+.campaign.rotating p + p { border-top: 0; padding-top: 0; margin-top: 0; }
+.campaign.rotating p.active { opacity: 1; visibility: visible; transition: opacity .6s ease, visibility 0s; }
 .ticker { background: var(--pine); color: var(--pine-ink); display: none; align-items: center; gap: 12px; padding: 8px 16px; }
 .ticker.on { display: flex; }
 .ticker-track { overflow: hidden; flex: 1; min-width: 0; }
@@ -790,6 +797,34 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
       if (list.children.length) document.getElementById("announce").hidden = false;
     })
     .catch(() => {});
+})();
+</script>
+<script>
+// Campaign banner rotation: one language at a time — English, Arabic,
+// Bengali — changing every 3 seconds with a fade, then looping. The banner
+// keeps all three lines in the markup, so if this script fails or is off,
+// all three lines simply show stacked as before. Rotation is skipped for
+// reduced-motion visitors, who see all three lines stacked instead.
+(function () {
+  var banner = document.getElementById("campaign");
+  if (!banner) return;
+  var lines = banner.querySelectorAll("p");
+  if (lines.length < 2) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var i = 0;
+  function show(n) {
+    Array.prototype.forEach.call(lines, function (p, k) {
+      var on = k === n;
+      p.classList.toggle("active", on);
+      p.setAttribute("aria-hidden", on ? "false" : "true");
+    });
+  }
+  banner.classList.add("rotating");
+  show(0);
+  setInterval(function () {
+    i = (i + 1) % lines.length;
+    show(i);
+  }, 3000);
 })();
 </script>
 
