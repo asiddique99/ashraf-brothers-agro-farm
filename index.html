@@ -210,6 +210,13 @@ dialog.lightbox p { color: #fff; text-align: center; margin-top: 10px; }
 .announce-card { margin: 24px 0 0; display: grid; gap: 16px; }
 .announce-card img { width: auto; max-width: 100%; height: auto; max-height: 560px; object-fit: contain; margin-inline: auto; border-radius: var(--r); display: block; }
 .announce-card figcaption { font-family: var(--font-display); font-size: clamp(1.25rem, 2.8vw, 1.8rem); line-height: 1.35; }
+.news-list { display: grid; }
+.news-item { display: grid; gap: 14px; padding: 28px 0; border-top: 1px solid var(--line); }
+.news-item:first-child { border-top: 0; padding-top: 0; }
+.news-item:last-child { padding-bottom: 0; }
+.news-item img { width: auto; max-width: 100%; height: auto; max-height: 560px; object-fit: contain; margin-inline: auto; border-radius: var(--r); display: block; }
+.news-item .news-text { font-family: var(--font-display); font-size: clamp(1.25rem, 2.8vw, 1.8rem); line-height: 1.35; }
+.news-item .news-when { color: var(--muted); font-size: .92rem; }
 .safety { border: 2px solid var(--clay); border-radius: 0; overflow: hidden; display: grid; grid-template-columns: 150px 1fr; }
 .safety-title { background: color-mix(in srgb, var(--clay) 12%, var(--surface)); color: var(--clay); padding: 20px 18px; margin: 0; display: grid; align-content: center; font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; line-height: 1.05; text-transform: uppercase; }
 .safety-title span { display: block; }
@@ -330,30 +337,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Fresh from the farm</p>
-        <h2>Latest announcement</h2>
+        <h2>Latest News</h2>
       </div>
-      <figure class="announce-card">
-        <img id="announceImg" alt="Announcement photo" hidden>
-        <figcaption id="announceText"></figcaption>
-        <p class="lede" id="announceWhen"></p>
-      </figure>
-    </div>
-  </section>
-
-  <section class="band" aria-labelledby="newsH">
-    <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">From the farm notice board</p>
-        <h2 id="newsH">Latest news</h2>
-      </div>
-      <div class="notice">
-        <span class="pin">Feb 7, 2026</span>
-        <div>
-          <h3>Bull for sale</h3>
-          <p>Posted on our Facebook page. Call to ask whether more cattle are available now.</p>
-        </div>
-        <button class="btn small" type="button" data-pick="cow">Ask about cattle</button>
-      </div>
+      <div class="news-list" id="newsList"></div>
     </div>
   </section>
 
@@ -758,36 +744,60 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: s
 })();
 </script>
 <script>
-// Announcement ticker + big announcement section — shows the farm owner's
-// latest message, if any. No-store so a removed post disappears right away.
+// Announcement ticker + Latest News feed — the ticker shows only the farm
+// owner's latest message; the feed lists every post, newest first, like a
+// blog. No-store so a removed post disappears right away.
 (function () {
   fetch("/api/announcement", { cache: "no-store" })
     .then((r) => (r.ok ? r.json() : null))
     .then((a) => {
-      if (!a || !a.message) return;
-      const ticker = document.getElementById("ticker");
-      document.getElementById("tickerTextA").textContent = a.message;
-      document.getElementById("tickerTextB").textContent = a.message;
-      const hasImage = a.image && typeof a.image === "string" && a.image.indexOf("data:image/") === 0;
-      if (hasImage) {
-        const img = document.getElementById("tickerImg");
-        img.src = a.image;
-        img.hidden = false;
+      if (!a) return;
+      if (a.message) {
+        const ticker = document.getElementById("ticker");
+        document.getElementById("tickerTextA").textContent = a.message;
+        document.getElementById("tickerTextB").textContent = a.message;
+        const hasImage = a.image && typeof a.image === "string" && a.image.indexOf("data:image/") === 0;
+        if (hasImage) {
+          const img = document.getElementById("tickerImg");
+          img.src = a.image;
+          img.hidden = false;
+        }
+        ticker.hidden = false;
+        ticker.classList.add("on");
       }
-      ticker.hidden = false;
-      ticker.classList.add("on");
-      const sec = document.getElementById("announce");
-      document.getElementById("announceText").textContent = a.message;
-      if (hasImage) {
-        const big = document.getElementById("announceImg");
-        big.src = a.image;
-        big.hidden = false;
-      }
-      if (a.updatedAt) {
-        document.getElementById("announceWhen").textContent =
-          "Posted " + new Date(a.updatedAt).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-      }
-      sec.hidden = false;
+      // Feed: full history when the API has it; otherwise the single current
+      // post (files written before the feed existed have no items yet).
+      const items = Array.isArray(a.items) && a.items.length
+        ? a.items
+        : a.message
+          ? [{ message: a.message, image: a.image || null, updatedAt: a.updatedAt || null }]
+          : [];
+      if (!items.length) return;
+      const list = document.getElementById("newsList");
+      items.forEach((it) => {
+        if (!it || !it.message) return;
+        const art = document.createElement("article");
+        art.className = "news-item";
+        if (it.image && typeof it.image === "string" && it.image.indexOf("data:image/") === 0) {
+          const img = document.createElement("img");
+          img.src = it.image;
+          img.alt = "News photo";
+          img.loading = "lazy";
+          art.appendChild(img);
+        }
+        const text = document.createElement("p");
+        text.className = "news-text";
+        text.textContent = it.message;
+        art.appendChild(text);
+        if (it.updatedAt) {
+          const when = document.createElement("p");
+          when.className = "news-when";
+          when.textContent = "Posted " + new Date(it.updatedAt).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+          art.appendChild(when);
+        }
+        list.appendChild(art);
+      });
+      if (list.children.length) document.getElementById("announce").hidden = false;
     })
     .catch(() => {});
 })();

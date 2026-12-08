@@ -1,10 +1,16 @@
 // /api/announcement — the scrolling ticker message (and optional photo).
 //
-// GET  -> { message, image, updatedAt } — public, what the homepage shows.
+// GET  -> { message, image, updatedAt, items } — public, what the homepage shows.
+//   message/image/updatedAt are the latest post (ticker + feed top).
+//   items is the full news history, newest first (max 10), each an
+//   { id, message, image, updatedAt } post. Older files without items fall
+//   back to the single current post on the homepage.
 // POST -> { pin, message, image?, removeImage?, clear? } — admin only.
 //   message: 1–500 chars of text. image: a JPEG/PNG data URL (the admin page
 //   shrinks photos before sending; max ~1 MB). clear: true removes the
-//   announcement from the site. Without a new image, the existing photo is kept.
+//   announcement from the site (and its entry from the news feed).
+//   Every new post is kept in items, so the Latest News feed is a blog-like
+//   history. Without a new image, the existing photo is kept.
 
 const { send, fail, method, readBody } = require("../lib/http");
 const auth = require("../lib/auth");
@@ -27,6 +33,7 @@ module.exports = async (req, res) => {
         message: current.message || null,
         image: current.image || null,
         updatedAt: current.updatedAt || null,
+        items: Array.isArray(current.items) ? current.items : [],
       });
       return;
     }
@@ -35,11 +42,18 @@ module.exports = async (req, res) => {
     await auth.requireAdmin(body.pin);
 
     if (body.clear) {
-      const next = await store.updateAnnouncement("Clear announcement", () => ({
-        message: null,
-        image: null,
-        updatedAt: new Date().toISOString(),
-      }));
+      const next = await store.updateAnnouncement("Clear announcement", (current) => {
+        // Drop the latest news item too, so the removed post leaves the feed.
+        // Older posts stay visible as history; with only one post the feed hides.
+        const items = Array.isArray(current.items) ? current.items.slice() : [];
+        if (items.length) items.shift();
+        return {
+          message: null,
+          image: null,
+          updatedAt: new Date().toISOString(),
+          items,
+        };
+      });
       send(res, 200, { ok: true, announcement: next });
       return;
     }
@@ -61,11 +75,18 @@ module.exports = async (req, res) => {
       image = body.image;
     }
 
-    const next = await store.updateAnnouncement("Update announcement", (current) => ({
-      message,
-      image: body.removeImage ? null : image !== undefined ? image : current.image || null,
-      updatedAt: new Date().toISOString(),
-    }));
+    const next = await store.updateAnnouncement("Update announcement", (current) => {
+      const updatedAt = new Date().toISOString();
+      const image = body.removeImage ? null : image !== undefined ? image : current.image || null;
+      // Keep every post in the news feed, newest first (max 10).
+      const items = Array.isArray(current.items) ? current.items.slice() : [];
+      if (!items.length && current.message) {
+        // First post since the feed was added: keep the old announcement too.
+        items.push({ id: current.updatedAt || "previous", message: current.message, image: current.image || null, updatedAt: current.updatedAt || null });
+      }
+      items.unshift({ id: updatedAt, message, image, updatedAt });
+      return { message, image, updatedAt, items: items.slice(0, 10) };
+    });
     send(res, 200, { ok: true, announcement: next });
   } catch (e) {
     fail(res, e);
